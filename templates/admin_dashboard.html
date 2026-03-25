@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <div class="card-header">Election Management Dashboard</div>
+    <p>Welcome, Administrator. From here you can monitor election progress and manage candidates.</p>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <a href="{{ url_for('view_candidates') }}" class="btn btn-primary">Manage Candidates</a>
+        <a href="{{ url_for('manage_voters') }}" class="btn btn-primary">Manage Voters</a>
+        {% if session.get('is_super_admin') %}
+        <a href="{{ url_for('manage_admins') }}" class="btn btn-primary">Manage Admins</a>
+        <a href="{{ url_for('candidates_history') }}" class="btn btn-primary" style="background-color: var(--accent-2);">Candidates History</a>
+        <a href="{{ url_for('audit_log') }}" class="btn btn-warning">View Audit Log</a>
+        {% endif %}
+    </div>
+
+    <div style="margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1rem;">
+        <h3>Election Status: <span class="{{ 'status-open' if election_status == 'open' else 'status-closed' }}">{{ election_status|upper }}</span></h3>
+        
+        <form action="{{ url_for('set_election_year') }}" method="POST" style="margin-bottom: 15px; display: inline-flex; align-items: center; gap: 10px;">
+            <label for="current_year_input" style="font-weight: bold; margin: 0;">Active Election Year:</label>
+            <input type="number" id="current_year_input" name="year" class="form-control" value="{{ current_election_year }}" style="width: 100px; padding: 5px;" required>
+            <button type="submit" class="btn" style="background-color: var(--accent-2); color: white; padding: 6px 12px; font-size: 0.9rem;">Set Year</button>
+        </form>
+
+        <form action="{{ url_for('toggle_election') }}" method="POST">
+            {% if election_status == 'open' %}
+                <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to END the election? Voters will no longer be able to vote.')">End Election</button>
+            {% else %}
+                <button type="submit" class="btn btn-success" onclick="return confirm('Are you sure you want to RE-OPEN the election?')">Open Election</button>
+            {% endif %}
+        </form>
+    </div>
+
+    {% if session.get('is_super_admin') %}
+    <div style="margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1rem;">
+        <h3>Archive Election Results</h3>
+        <p style="color: var(--muted); font-size: 0.9rem;">Save the current winners to the "Hall of Fame" before resetting the election.</p>
+        <form action="{{ url_for('archive_results') }}" method="POST" style="display: flex; gap: 10px; align-items: center;">
+            <div>
+                <label for="archive_year" class="form-label" style="margin-bottom: 0;">Election Year:</label>
+                <input type="number" id="archive_year" name="year" class="form-control" value="{{ current_election_year }}" style="width: 100px;" required>
+            </div>
+            <button type="submit" class="btn btn-primary" onclick="return confirm('This will save the current leading candidates as the winners for the specified year. Continue?')">Archive Winners</button>
+        </form>
+        
+        <form action="{{ url_for('reset_archive') }}" method="POST" style="margin-top: 15px; border-top: 1px dashed var(--border); padding-top: 15px;">
+            <p style="color: var(--danger); font-size: 0.9rem; margin-bottom: 5px;"><strong>Danger Zone:</strong></p>
+            <button type="submit" class="btn btn-danger" onclick="return confirm('WARNING: Are you sure you want to DELETE ALL ARCHIVED WINNERS? This clears the Hall of Fame completely and cannot be undone.')">Reset Archive History</button>
+        </form>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

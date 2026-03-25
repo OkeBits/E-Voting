@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Election Winners Presentation</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(-45deg, #0d3d66, #1e5ba8, #001f3f, #0d3d66);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: white;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            perspective: 1200px; /* Enable 3D space */
+        }
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .slide-container {
+            text-align: center;
+            background: linear-gradient(135deg, rgba(13, 61, 102, 0.9), rgba(5, 20, 40, 0.95));
+            backdrop-filter: blur(20px);
+            padding: 0; /* Remove padding to allow image to flush to edges */
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 40px 80px rgba(0,0,0,0.7), inset 0 0 0 1px rgba(255,255,255,0.1);
+            width: 90%;
+            max-width: 1000px; /* Wider container for side-by-side layout */
+            position: relative;
+            overflow: visible; /* Allow 3D elements to pop out visually */
+            display: flex;
+            flex-direction: column;
+            transform-style: preserve-3d;
+            transform: rotateX(5deg);
+            transition: transform 0.4s ease-out;
+        }
+        .slide-container:hover {
+            transform: rotateX(0deg) scale(1.02);
+        }
+        .text-section {
+            padding: 50px;
+            flex: 1.2;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            z-index: 10;
+            transform: translateZ(50px); /* Push text forward in 3D */
+            text-shadow: 0 10px 20px rgba(0,0,0,0.5);
+        }
+        .image-section {
+            flex: 0.8;
+            min-height: 500px;
+            position: relative;
+            background: linear-gradient(to right, rgba(0,0,0,0.3), transparent);
+            transform: translateZ(20px); /* Push image slightly forward */
+            border-top-right-radius: 24px;
+            border-bottom-right-radius: 24px;
+            overflow: hidden;
+            box-shadow: -15px 0 30px rgba(0,0,0,0.4);
+        }
+        .image-section img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            cursor: zoom-in;
+            display: block;
+            transition: transform 0.8s ease;
+        }
+        .image-section:hover img {
+            transform: scale(1.05);
+        }
+        .position-title {
+            font-size: 2rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+            /* Metallic Gold Effect */
+            background: linear-gradient(to bottom, #cfc09f 22%, #ffecb3 24%, #ffd700 26%, #cfc09f 27%, #ffecb3 40%, #ffd700 78%); 
+            -webkit-background-clip: text; 
+            background-clip: text;
+            -webkit-text-fill-color: transparent; 
+            color: #ffd700;
+            filter: drop-shadow(0 2px 0px rgba(0,0,0,0.5));
+            text-align: left;
+            font-weight: 800;
+        }
+        .candidate-name {
+            font-size: 4rem; /* Larger text */
+            font-weight: bold;
+            margin: 10px 0 5px;
+            color: white;
+            text-shadow: 1px 1px 0 #0d3d66, 2px 2px 0 #0d3d66, 3px 3px 0 #0d3d66, 4px 4px 10px rgba(0,0,0,0.6);
+            line-height: 1.1;
+        }
+        .party-name {
+            font-size: 1.5rem;
+            color: #b0c4de;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.5);
+        }
+        .vote-count {
+            font-size: 1.2rem;
+            color: #fff;
+            padding: 8px 0;
+            display: inline-block;
+            font-weight: bold;
+            background: rgba(255,255,255,0.1);
+            padding: 5px 15px;
+            border-radius: 50px;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .nav-buttons {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            left: 0;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 40px;
+            box-sizing: border-box;
+            transform: translateZ(60px); /* Floating buttons */
+        }
+        .btn {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid white;
+            color: white;
+            padding: 10px 20px;
+            cursor: pointer;
+            border-radius: 5px;
+            text-decoration: none;
+            transition: 0.3s;
+            font-size: 0.9rem;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        .btn:hover { background: white; color: #0d3d66; }
+        .slide { display: none; }
+        .active { 
+            display: flex; /* Changed to flex for side-by-side */
+            flex-direction: row;
+            width: 100%;
+            height: 100%;
+            animation: zoomIn3D 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        
+        @keyframes zoomIn3D {
+            from { 
+                opacity: 0; 
+                transform: translateZ(-100px) rotateX(-5deg); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateZ(0) rotateX(0); 
+            }
+        }
+
+        /* Mobile Responsive Design */
+        @media (max-width: 768px) {
+            .slide-container {
+                height: 85vh;
+                width: 95%;
+            }
+            .active {
+                flex-direction: column-reverse;
+            }
+            .image-section {
+                flex: 1;
+                min-height: 0;
+                border-radius: 24px 24px 0 0;
+                box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            }
+            .text-section {
+                flex: 1;
+                padding: 15px;
+                text-align: center;
+                justify-content: flex-start;
+                padding-top: 20px;
+            }
+            .position-title {
+                text-align: center;
+                font-size: 1.4rem;
+            }
+            .candidate-name {
+                font-size: 2.2rem;
+            }
+        }
+
+        /* Hide navigation buttons when in fullscreen mode */
+        :fullscreen .nav-buttons, :-webkit-full-screen .nav-buttons {
+            display: none !important;
+        }
+
+        #fullscreen-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            cursor: zoom-out;
+            animation: fadeIn 0.3s;
+        }
+        #fullscreen-img {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+            border: 4px solid white;
+            box-shadow: 0 0 30px rgba(0,0,0,0.8);
+            border-radius: 8px;
+        }
+    </style>
+    <!-- Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+
+    <div class="slide-container">
+        {% for candidate in slides %}
+        <div class="slide {% if loop.first %}active{% endif %}" id="slide-{{ loop.index0 }}">
+            <div class="text-section">
+                <div class="position-title">
+                    {{ candidate.position }}
+                    {% if candidate.rank %}
+                     #{{ candidate.rank }}
+                    {% endif %}
+                </div>
+                <div class="candidate-name">{{ candidate.name }}</div>
+                <div class="party-name">{{ candidate.party }}</div>
+                <div class="vote-count">{{ candidate.votes }} Votes</div>
+            </div>
+            <div class="image-section">
+                {% if candidate.photo %}
+                    <img src="{{ url_for('static', filename='uploads/' + candidate.photo) }}" alt="Candidate Photo" onclick="openFullscreen(this.src)">
+                {% else %}
+                    <div style="display: flex; justify-content: center; align-items: center; height: 100%; width: 100%; color: #555; background: #eee; font-size: 4rem;">👤</div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+
+        {% if not slides %}
+        <div style="padding: 50px;">
+            <h2>No results to display yet.</h2>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="nav-buttons">
+        <button class="btn" onclick="changeSlide(-1)">❮ Previous</button>
+        <button class="btn" id="autoPlayBtn" onclick="toggleAutoPlay()">⏸ Pause</button>
+        <button class="btn" onclick="togglePageFullscreen()">⛶ Fullscreen</button>
+        <a href="{{ url_for('results') }}" class="btn">Exit</a>
+        <button class="btn" onclick="changeSlide(1)">Next ❯</button>
+    </div>
+
+    <div id="fullscreen-overlay" onclick="closeFullscreen()">
+        <img id="fullscreen-img" src="" alt="Fullscreen Candidate">
+    </div>
+
+    <script>
+        let currentIndex = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let slideInterval;
+        let isPlaying = true;
+
+        // Fire confetti on load if there are slides
+        if (totalSlides > 0) {
+            setTimeout(triggerConfetti, 500);
+            startSlideshow();
+        }
+
+        function startSlideshow() {
+            slideInterval = setInterval(() => changeSlide(1), 5000); // Change slide every 5 seconds
+        }
+
+        function toggleAutoPlay() {
+            const btn = document.getElementById('autoPlayBtn');
+            if (isPlaying) {
+                clearInterval(slideInterval);
+                btn.innerText = "▶ Play";
+            } else {
+                startSlideshow();
+                btn.innerText = "⏸ Pause";
+            }
+            isPlaying = !isPlaying;
+        }
+
+        function togglePageFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.log(`Error attempting to enable full-screen mode: ${err.message}`);
+                });
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+
+        function openFullscreen(src) {
+            const overlay = document.getElementById('fullscreen-overlay');
+            const img = document.getElementById('fullscreen-img');
+            img.src = src;
+            overlay.style.display = 'flex';
+            // Pause slideshow if currently playing so it doesn't switch while viewing
+            if (isPlaying) toggleAutoPlay();
+        }
+
+        function closeFullscreen() {
+            document.getElementById('fullscreen-overlay').style.display = 'none';
+        }
+
+        function changeSlide(direction) {
+            slides[currentIndex].classList.remove('active');
+            currentIndex = (currentIndex + direction + totalSlides) % totalSlides;
+            slides[currentIndex].classList.add('active');
+            triggerConfetti();
+            
+            // Reset timer if playing to prevent rapid skipping after manual interaction
+            if (isPlaying) {
+                clearInterval(slideInterval);
+                startSlideshow();
+            }
+        }
+
+        function triggerConfetti() {
+            // Nice spread of confetti
+            confetti({ origin: { y: 0.7 }, particleCount: 100, spread: 70, hex: ['#ffd700', '#ffffff', '#1e5ba8'] });
+            setTimeout(() => confetti({ origin: { y: 0.7 }, particleCount: 50, angle: 60, spread: 55, startVelocity: 60 }), 200);
+            setTimeout(() => confetti({ origin: { y: 0.7 }, particleCount: 50, angle: 120, spread: 55, startVelocity: 60 }), 200);
+        }
+        
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') changeSlide(1);
+            if (e.key === 'ArrowLeft') changeSlide(-1);
+            if (e.key === 'Escape') window.location.href = "{{ url_for('results') }}";
+        });
+    </script>
+</body>
+</html>

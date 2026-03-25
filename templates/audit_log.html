@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span>System Audit Log</span>
+            <span style="font-size: 0.9rem; color: var(--muted);">Super Admin View</span>
+        </div>
+    </div>
+    <p>This log records critical administrative actions performed on the system.</p>
+
+    <!-- Filter Form -->
+    <form method="GET" action="{{ url_for('audit_log') }}" style="margin: 1.5rem 0; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+        <select name="user_id" class="form-control" style="width: auto; min-width: 150px;">
+            <option value="">All Admins</option>
+            {% for user in users %}
+                <option value="{{ user['user_id'] }}" {% if filter_user == user['user_id'] %}selected{% endif %}>{{ user['user_id'] }}</option>
+            {% endfor %}
+        </select>
+        
+        <select name="action" class="form-control" style="width: auto; min-width: 150px;">
+            <option value="">All Actions</option>
+            {% for act in actions %}
+                <option value="{{ act['action'] }}" {% if filter_action == act['action'] %}selected{% endif %}>{{ act['action'] }}</option>
+            {% endfor %}
+        </select>
+        
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a href="{{ url_for('audit_log') }}" class="btn" style="background-color: var(--muted); color: white;">Clear</a>
+    </form>
+
+    <div class="table-responsive">
+    <table class="table" style="width: 100%; text-align: left; margin-top: 1rem; border-collapse: collapse;">
+        <thead>
+            <tr style="border-bottom: 2px solid var(--border);">
+                <th style="padding: 10px; width: 20%;">Timestamp</th>
+                <th style="padding: 10px; width: 15%;">Admin ID</th>
+                <th style="padding: 10px; width: 20%;">Action</th>
+                <th style="padding: 10px;">Details</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in logs %}
+            <tr style="border-bottom: 1px solid var(--border);">
+                <td style="padding: 10px; font-size: 0.9em; color: var(--muted);">{{ log['timestamp'] }}</td>
+                <td style="padding: 10px;">{{ log['user_id'] }}</td>
+                <td style="padding: 10px; font-weight: bold;">{{ log['action'] }}</td>
+                <td style="padding: 10px;">{{ log['details'] }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4" style="text-align: center; padding: 2rem;">No log entries found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+
+    <!-- Pagination Controls -->
+    {% if total_pages > 1 %}
+    <div style="margin-top: 20px; display: flex; justify-content: center; align-items: center; gap: 10px;">
+        {% if current_page > 1 %}
+            <a href="{{ url_for('audit_log', page=current_page-1, user_id=filter_user, action=filter_action) }}" class="btn" style="background: var(--surface); border: 1px solid var(--border);">&laquo; Previous</a>
+        {% endif %}
+        
+        <span>Page <strong>{{ current_page }}</strong> of {{ total_pages }}</span>
+        
+        {% if current_page < total_pages %}
+            <a href="{{ url_for('audit_log', page=current_page+1, user_id=filter_user, action=filter_action) }}" class="btn" style="background: var(--surface); border: 1px solid var(--border);">Next &raquo;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <div style="margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1rem;">
+        <a href="{{ url_for('admin_dashboard') }}" class="btn" style="background-color: var(--surface); border: 1px solid var(--border); color: var(--accent-2);">Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

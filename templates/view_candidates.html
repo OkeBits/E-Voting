@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span>All Registered Candidates</span>
+            <a href="{{ url_for('add_party_slate') }}" class="btn btn-primary">Add Party Slate</a>
+        </div>
+    </div>
+    {% if parties %}
+        {% for party_name, candidates in parties.items() %}
+            <div class="party-section" style="margin-bottom: 1rem; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;">
+                <div class="party-header" onclick="toggleParty('party-{{ loop.index }}')" style="background-color: var(--surface); padding: 15px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border);">
+                    <h3 style="margin: 0; color: var(--accent-2); font-size: 1.2rem;">{{ party_name }}</h3>
+                    <span style="font-size: 0.9rem; color: var(--muted);">{{ candidates|length }} Candidates (Click to View)</span>
+                </div>
+                <div id="party-{{ loop.index }}" style="display: none; padding: 0;">
+                    <div class="table-responsive">
+                    <table class="table" style="width: 100%; text-align: left; margin: 0;">
+                        <thead style="background-color: #fff;">
+                            <tr>
+                                <th style="padding: 12px 15px;">Photo</th>
+                                <th style="padding: 12px 15px;">Candidate Name</th>
+                                <th style="padding: 12px 15px;">Position</th>
+                                <th style="padding: 12px 15px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for candidate in candidates %}
+                            <tr style="border-top: 1px solid var(--border);">
+                                <td style="padding: 10px 15px;">
+                                    {% if candidate['photo_filename'] %}
+                                    <img src="{{ url_for('static', filename='uploads/' + candidate['photo_filename']) }}" alt="Photo" style="width: 40px; height: 40px; object-fit: cover; border-radius: 50%;">
+                                    {% else %}
+                                    <div style="width: 40px; height: 40px; background: #eee; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #999; font-size: 0.8rem;">No</div>
+                                    {% endif %}
+                                </td>
+                                <td style="padding: 10px 15px;">{{ candidate['name'] }}</td>
+                                <td style="padding: 10px 15px;">{{ candidate['position'] }}</td>
+                                <td style="padding: 10px 15px;">
+                                    <a href="{{ url_for('edit_candidate', id=candidate['id']) }}" class="btn" style="padding: 5px 0; width: 75px; font-size: 0.9rem; background-color: var(--accent-2); color: white; text-align: center;">Edit</a>
+                                    <form action="{{ url_for('delete_candidate', id=candidate['id']) }}" method="POST" style="display:inline;">
+                                        <button type="submit" class="btn" style="padding: 5px 0; width: 75px; font-size: 0.9rem; background-color: var(--danger); color: white; text-align: center;" onclick="return confirm('Are you sure you want to delete this candidate?')">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p style="padding: 1rem;">No candidates have been added yet. <a href="{{ url_for('add_party_slate') }}">Add one now</a>.</p>
+    {% endif %}
+    <div style="margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1rem;">
+        <a href="{{ url_for('admin_dashboard') }}" class="btn" style="background-color: var(--surface); border: 1px solid var(--border); color: var(--accent-2);">Back to Dashboard</a>
+    </div>
+</div>
+
+<script>
+function toggleParty(id) {
+    var element = document.getElementById(id);
+    if (element.style.display === "none") {
+        element.style.display = "block";
+    } else {
+        element.style.display = "none";
+    }
+}
+</script>
+{% endblock %}

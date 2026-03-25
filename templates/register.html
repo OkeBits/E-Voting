@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container login-container">
+    <div class="card">
+        <div class="card-header" style="text-align: center;">
+            Voter Registration
+        </div>
+        <form action="{{ url_for('register') }}" method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="user_id" class="form-label">Student ID<span class="required-asterisk">*</span></label>                
+                <input type="text" id="user_id" name="user_id" class="form-control" required pattern="202[3-8]-\d{3}" title="Format: YYYY-XXX (Years 2023-2028, e.g., 2023-001)" placeholder="e.g., 2023-001">
+            </div>
+            <div class="form-group">
+                <label for="first_name" class="form-label">First Name<span class="required-asterisk">*</span></label>
+                <input type="text" id="first_name" name="first_name" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="middle_name" class="form-label">Middle Name</label>
+                <input type="text" id="middle_name" name="middle_name" class="form-control" placeholder="Optional">
+            </div>
+            <div class="form-group">
+                <label for="last_name" class="form-label">Last Name<span class="required-asterisk">*</span></label>
+                <input type="text" id="last_name" name="last_name" class="form-control" required>
+            </div>
+            <div id="student-details">
+                <div class="form-group">
+                    <label for="department" class="form-label">School Level<span class="required-asterisk">*</span></label>
+                    <select id="department" name="department" class="form-control" required onchange="updateCourses()">
+                        <option value="" disabled selected>Select School Level</option>
+                        <option value="Senior High School Level">Senior High School Level</option>
+                        <option value="College Level">College Level</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="course" class="form-label">Strand / Course<span class="required-asterisk">*</span></label>
+                    <select id="course" name="course" class="form-control" required>
+                        <option value="" disabled selected>Please select a School Level first</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="password" class="form-label">Password<span class="required-asterisk">*</span></label>
+                <div style="position: relative;">
+                    <input type="password" id="password" name="password" class="form-control" required minlength="8" placeholder="*******" style="padding-right: 45px;">
+                    <span onclick="togglePassword(this)" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 1.2rem;" title="Show Password">👀</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="phone_number" class="form-label">Phone Number<span class="required-asterisk">*</span></label>
+                <input type="tel" id="phone_number" name="phone_number" class="form-control" required placeholder="e.g., 09123456789">
+            </div>
+            <div id="voter-uploads">
+                <div class="form-group">
+                    <label for="verification_photo" class="form-label">Photo of you holding your School ID<span class="required-asterisk">*</span></label>
+                    <input type="file" id="verification_photo" name="verification_photo" class="form-control" required accept="image/*">
+                </div>
+                <div class="form-group">
+                    <label for="front_id_photo" class="form-label">Photo of Front ID<span class="required-asterisk">*</span></label>
+                    <input type="file" id="front_id_photo" name="front_id_photo" class="form-control" required accept="image/*">
+                </div>
+                <div class="form-group">
+                    <label for="back_id_photo" class="form-label">Photo of Back ID<span class="required-asterisk">*</span></label>
+                    <input type="file" id="back_id_photo" name="back_id_photo" class="form-control" required accept="image/*">
+                </div>
+            </div>
+            <div class="form-group" style="margin-top: 1.5rem; padding: 1rem; background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);">
+                <label style="display: flex; gap: 10px; align-items: flex-start; cursor: pointer; margin: 0;">
+                    <input type="checkbox" name="privacy_agreement" id="privacyCheckbox" required style="margin-top: 4px;">
+                    <span style="font-size: 0.9rem; line-height: 1.4; color: #333;">
+                        I voluntarily consent to the <strong>Data Privacy Agreement</strong>.<span class="required-asterisk">*</span>
+                    </span>
+                </label>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Register</button>
+        </form>
+        <p style="margin-top: 1rem; text-align: center;">
+            Already have an account? <a href="{{ url_for('login') }}">Login here</a>
+        </p>
+    </div>
+</div>
+
+<!-- Data Privacy Modal -->
+<div id="privacyModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Data Privacy Agreement</h3>
+            <span class="close">&times;</span>
+        </div>
+        <div class="modal-body">
+            <p>I voluntarily consent to the collection, use, and processing of my personal data, including my full name, photograph, and image holding my school ID, solely for the purpose of the School Election registration and verification process.</p>
+            <p>I understand that this information will be used only for identification and election-related purposes and will be handled in accordance with the Data Privacy Act. The data collected will not be shared with unauthorized parties and will be stored securely.</p>
+            <p>Any unauthorized access, disclosure, misuse, or mishandling of this information is strictly prohibited and punishable by law.</p>
+            <p><strong>By signing up/ registering, I confirm that I have read and understood this Data Privacy Agreement and voluntarily give my consent.</strong></p>
+        </div>
+        <div class="modal-footer">
+            <button type="button" id="agreeBtn" class="btn btn-primary">I Agree</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', function() {
+        updateCourses();
+    });
+
+    const courseOptions = {
+        "Senior High School Level": {
+            "ACADEMIC TRACK": [
+                "ASSH – Arts, Social Sciences, and Humanities",
+                "BE – Business and Entrepreneurship",
+                "STEM– Science, Technology, Engineering, and Mathematics"
+            ],
+            "TECHPRO TRACK": [
+                "MMAW – Manual Metal Arc Welding",
+                "CSS – Computer Systems Servicing",
+                "EIM – Electrical Installation and Maintenance",
+                "ASSET– Automotive and Small Engine Technologies"
+            ]
+        },
+        "College Level": {
+            "Courses": [
+                "BSIT – Bachelor of Science in Information Technology",
+                "ACT – Associate in Computer Technology",
+                "BAELS – Bachelor of Arts in English Language Studies",
+                "BTVTED – Major in Welding and Fabrication Technology (WAFT)",
+                "BTVTED – Major in Computer Hardware Servicing (CHS)"
+            ]
+        }
+    };
+
+    function updateCourses() {
+        const schoolLevelSelect = document.getElementById('department');
+        const courseSelect = document.getElementById('course');
+        const selectedLevel = schoolLevelSelect.value;
+
+        courseSelect.innerHTML = '<option value="" disabled selected>Select Strand/Course</option>';
+
+        if (selectedLevel && courseOptions[selectedLevel]) {
+            const groups = courseOptions[selectedLevel];
+            for (const groupName in groups) {
+                const optgroup = document.createElement('optgroup');
+                optgroup.label = groupName;
+                groups[groupName].forEach(optionText => {
+                    const option = document.createElement('option');
+                    option.value = optionText;
+                    option.textContent = optionText;
+                    optgroup.appendChild(option);
+                });
+                courseSelect.appendChild(optgroup);
+            }
+        }
+    }
+
+    function togglePassword(element) {
+        var passwordInput = document.getElementById('password');
+        if (passwordInput.type === "password") {
+            passwordInput.type = "text";
+            element.innerText = "🫣";
+            element.title = "Hide Password";
+        } else {
+            passwordInput.type = "password";
+            element.innerText = "👀";
+            element.title = "Show Password";
+        }
+    }
+
+    // Modal Logic
+    var modal = document.getElementById("privacyModal");
+    var checkbox = document.getElementById("privacyCheckbox");
+    var span = document.getElementsByClassName("close")[0];
+    var agreeBtn = document.getElementById("agreeBtn");
+
+    checkbox.onclick = function(event) {
+        if (checkbox.checked) {
+            event.preventDefault(); // Prevent checking immediately
+            modal.style.display = "block";
+        }
+    }
+
+    span.onclick = function() {
+        modal.style.display = "none";
+        checkbox.checked = false; // Uncheck if closed without agreeing
+    }
+
+    agreeBtn.onclick = function() {
+        modal.style.display = "none";
+        checkbox.checked = true; // Check the box
+    }
+
+    window.onclick = function(event) {
+        if (event.target == modal) {
+            modal.style.display = "none";
+            checkbox.checked = false;
+        }
+    }
+</script>
+{% endblock %}

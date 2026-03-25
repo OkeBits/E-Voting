@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span>Voter Account Management</span>
+            <a href="{{ url_for('add_voter') }}" class="btn btn-primary">Add New Voter</a>
+        </div>
+    </div>
+
+    <!-- Search and Filter Form -->
+    <form method="GET" action="{{ url_for('manage_voters') }}" style="margin: 1.5rem 0; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+        <input type="text" name="search" class="form-control" placeholder="Search by Name or Student ID" value="{{ search }}" style="flex: 1; min-width: 200px;">
+        <select name="voted" class="form-control" style="width: auto; min-width: 150px;">
+            <option value="">Filter by Vote Status</option>
+            <option value="yes" {% if filter_voted == 'yes' %}selected{% endif %}>Already Voted</option>
+            <option value="no" {% if filter_voted == 'no' %}selected{% endif %}>Not Voted</option>
+        </select>
+        <select name="department" class="form-control" style="width: auto; min-width: 150px;">
+            <option value="">Filter by School Level</option>
+            {% for dept in departments %}
+                <option value="{{ dept['department'] }}" {% if filter_department == dept['department'] %}selected{% endif %}>{{ dept['department'] }}</option>
+            {% endfor %}
+        </select>
+        <select name="status" class="form-control" style="width: auto; min-width: 150px;">
+            <option value="">Filter by Status</option>
+            <option value="pending" {% if filter_status == 'pending' %}selected{% endif %}>Pending</option>
+            <option value="approved" {% if filter_status == 'approved' %}selected{% endif %}>Approved</option>
+ </select>
+        <button type="submit" class="btn btn-primary">Search</button>
+        <a href="{{ url_for('manage_voters') }}" class="btn" style="background-color: var(--muted); color: white;">Clear</a>
+    </form>
+
+    <form method="POST" id="bulk-action-form">
+    {% if voters %}
+        <div style="margin-bottom: 1rem; display: flex; gap: 10px;">
+            <button type="submit" formaction="{{ url_for('bulk_approve_voters') }}" class="btn btn-success">Approve Selected</button>
+            <button type="submit" formaction="{{ url_for('bulk_delete_voters') }}" class="btn btn-danger" onclick="return confirm('Are you sure you want to delete the selected voters? This action cannot be undone.')">Delete Selected</button>
+        </div>
+        <div class="table-responsive">
+        <table class="table" style="width: 100%; text-align: left; margin-top: 1rem;">
+            <thead>
+                <tr>
+                    <th style="width: 30px;"><input type="checkbox" id="select-all" title="Select all on page"></th>
+                    <th>Student ID</th>
+                    <th>Name</th>
+                    <th>School Level / Course</th>
+                    <th>Phone</th>
+                    <th>Photos (Verify, Front, Back)</th>
+                    <th>Has Voted</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for voter in voters %}
+                <tr>
+
+                    <td><input type="checkbox" name="voter_ids" value="{{ voter['student_id'] }}" class="voter-checkbox"></td>
+                    <td>{{ voter['student_id'] }}</td>
+                    <td>{{ voter['name'] }}</td>
+                    <td>
+                        <small style="display: block; font-weight: bold;">{{ voter['department'] or '-' }}</small>
+                        <small style="color: var(--muted);">{{ voter['course'] or '-' }}</small>
+                    </td>
+                    <td>{{ voter['phone'] }}</td>
+                    <td>
+                        <div style="display: flex; gap: 5px;">
+                            {% if voter['verification_photo_filename'] %}
+                                <a href="{{ url_for('static', filename='uploads/' + voter['verification_photo_filename']) }}" target="_blank" title="Selfie with ID"><img src="{{ url_for('static', filename='uploads/' + voter['verification_photo_filename']) }}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px; border: 1px solid #ddd;"></a>
+                            {% else %}
+                                <span style="font-size: 0.8em; color: var(--muted);">No Selfie</span>
+                            {% endif %}
+                            {% if voter['front_id_photo_filename'] %}
+                                <a href="{{ url_for('static', filename='uploads/' + voter['front_id_photo_filename']) }}" target="_blank" title="Front ID"><img src="{{ url_for('static', filename='uploads/' + voter['front_id_photo_filename']) }}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px; border: 1px solid #ddd;"></a>
+                            {% endif %}
+                            {% if voter['back_id_photo_filename'] %}
+                                <a href="{{ url_for('static', filename='uploads/' + voter['back_id_photo_filename']) }}" target="_blank" title="Back ID"><img src="{{ url_for('static', filename='uploads/' + voter['back_id_photo_filename']) }}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px; border: 1px solid #ddd;"></a>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        {% if voter.has_voted %}
+                        <span style="color: var(--success); font-weight: bold;">Yes</span>
+                        {% else %}
+                        <span style="color: var(--danger);">No</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if voter['status'] == 'pending' %}
+                            <span style="color: var(--warning); font-weight: bold;">Pending</span>
+                        {% else %}
+                            <span style="color: var(--success);">Approved</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if voter['status'] == 'pending' %}
+                            <button type="submit" formaction="{{ url_for('approve_voter', student_id=voter['student_id']) }}" class="btn" style="padding: 5px 0; width: 75px; font-size: 0.9rem; background-color: var(--success); color: white; text-align: center; margin-bottom: 2px;">Approve</button>
+                            <button type="submit" formaction="{{ url_for('reject_voter', student_id=voter['student_id']) }}" class="btn" style="padding: 5px 0; width: 75px; font-size: 0.9rem; background-color: var(--danger); color: white; text-align: center;" onclick="return confirm('Are you sure you want to reject this registration?')">Reject</button>
+                        {% else %}
+                            <a href="{{ url_for('edit_voter', student_id=voter['student_id']) }}" class="btn" style="padding: 5px 0; width: 75px; font-size: 0.9rem; background-color: var(--accent-2); color: white; text-align: center;">Edit</a>
+                            <button type="submit" formaction="{{ url_for('delete_voter', student_id=voter['student_id']) }}" class="btn" style="padding: 5px 0; width: 75px; font-size: 0.9rem; background-color: var(--danger); color: white; text-align: center;" onclick="return confirm('Are you sure you want to delete this voter? This will also remove their vote if they have cast one.')">Delete</button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </form>
+
+        <!-- Pagination Controls -->
+        {% if total_pages > 1 %}
+        <div style="margin-top: 20px; display: flex; justify-content: center; align-items: center; gap: 10px;">
+            {% if current_page > 1 %}
+
+
+                <a href="{{ url_for('manage_voters', page=current_page-1, search=search, voted=filter_voted, department=filter_department, status=filter_status) }}" class="btn" style="background: var(--surface); border: 1px solid var(--border);">&laquo; Previous</a>
+            {% endif %}
+            
+            <span>Page <strong>{{ current_page }}</strong> of {{ total_pages }}</span>
+            
+            {% if current_page < total_pages %}
+                <a href="{{ url_for('manage_voters', page=current_page+1, search=search, voted=filter_voted, department=filter_department, status=filter_status) }}" class="btn" style="background: var(--surface); border: 1px solid var(--border);">Next &raquo;</a>
+
+            {% endif %}
+        </div>
+        {% endif %}
+    {% else %}
+        <p>No voters have been registered yet. <a href="{{ url_for('add_voter') }}">Add one now</a>.</p>
+    {% endif %}
+    <div style="margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1rem;">
+        <a href="{{ url_for('admin_dashboard') }}" class="btn" style="background-color: var(--surface); border: 1px solid var(--border); color: var(--accent-2);">Back to Dashboard</a>
+    </div>
+</div>
+
+<script>
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const selectAllCheckbox = document.getElementById('select-all');
+
+        if (selectAllCheckbox) {
+            selectAllCheckbox.addEventListener('click', function(event) {
+                const checkboxes = document.querySelectorAll('.voter-checkbox');
+                checkboxes.forEach(checkbox => checkbox.checked = event.target.checked);
+            });
+        }
+    });
+</script>
+{% endblock %}

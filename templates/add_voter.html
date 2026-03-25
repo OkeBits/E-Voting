@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container" style="max-width: 600px;">
+    <div class="card">
+        <div class="card-header">Add New Voter</div>
+        <form action="{{ url_for('add_voter') }}" method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="student_id" class="form-label">Student ID<span class="required-asterisk">*</span></label>
+                <input type="text" id="student_id" name="student_id" class="form-control" required pattern="202[3-8]-\d{3}" title="Format: YYYY-XXX (Years 2023-2028, e.g., 2023-001)" placeholder="e.g., 2023-001">
+            </div>
+            <div class="form-group">
+                <label for="first_name" class="form-label">First Name<span class="required-asterisk">*</span></label>
+                <input type="text" id="first_name" name="first_name" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="middle_name" class="form-label">Middle Name</label>
+                <input type="text" id="middle_name" name="middle_name" class="form-control" placeholder="Optional">
+            </div>
+            <div class="form-group">
+                <label for="last_name" class="form-label">Last Name<span class="required-asterisk">*</span></label>
+                <input type="text" id="last_name" name="last_name" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="department" class="form-label">School Level<span class="required-asterisk">*</span></label>
+                <select id="department" name="department" class="form-control" required onchange="updateCourses()">
+                    <option value="" disabled selected>Select School Level</option>
+                    <option value="Senior High School Level">Senior High School Level</option>
+                    <option value="College Level">College Level</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="course" class="form-label">Strand / Course<span class="required-asterisk">*</span></label>
+                <select id="course" name="course" class="form-control" required>
+                    <option value="" disabled selected>Please select a School Level first</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="password" class="form-label">Password<span class="required-asterisk">*</span></label>
+                <div style="position: relative;">
+                    <input type="password" id="password" name="password" class="form-control" required minlength="8" placeholder="*******" style="padding-right: 45px;">
+                    <span onclick="togglePassword(this)" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 1.2rem;" title="Show Password">👀</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="phone_number" class="form-label">Phone Number<span class="required-asterisk">*</span></label>
+                <input type="text" id="phone_number" name="phone_number" class="form-control" required placeholder="e.g., +639181234567" pattern="\+63\d{10}" title="Enter a Philippine phone number in +63XXXXXXXXXX format">
+            </div>
+            <div class="form-group">
+                <label for="verification_photo" class="form-label">Photo of Voter holding School ID<span class="required-asterisk">*</span></label>
+                <input type="file" id="verification_photo" name="verification_photo" class="form-control" required accept="image/*">
+            </div>
+            <div class="form-group">
+                <label for="front_id_photo" class="form-label">Photo of Front ID<span class="required-asterisk">*</span></label>
+                <input type="file" id="front_id_photo" name="front_id_photo" class="form-control" required accept="image/*">
+            </div>
+            <div class="form-group">
+                <label for="back_id_photo" class="form-label">Photo of Back ID<span class="required-asterisk">*</span></label>
+                <input type="file" id="back_id_photo" name="back_id_photo" class="form-control" required accept="image/*">
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-top: 2rem;">
+                <a href="{{ url_for('manage_voters') }}" class="btn" style="background: #ccc;">Cancel</a>
+                <button type="submit" class="btn btn-primary">Add Voter</button>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        updateCourses();
+    });
+
+    const courseOptions = {
+        "Senior High School Level": {
+            "ACADEMIC TRACK": [
+                "ASSH – Arts, Social Sciences, and Humanities",
+                "BE – Business and Entrepreneurship",
+                "STEM– Science, Technology, Engineering, and Mathematics"
+            ],
+            "TECHPRO TRACK": [
+                "MMAW – Manual Metal Arc Welding",
+                "CSS – Computer Systems Servicing",
+                "EIM – Electrical Installation and Maintenance",
+                "ASSET– Automotive and Small Engine Technologies"
+            ]
+        },
+        "College Level": {
+            "Courses": [
+                "BSIT – Bachelor of Science in Information Technology",
+                "ACT – Associate in Computer Technology",
+                "BAELS – Bachelor of Arts in English Language Studies",
+                "BTVTED – Major in Welding and Fabrication Technology (WAFT)",
+                "BTVTED – Major in Computer Hardware Servicing (CHS)"
+            ]
+        }
+    };
+
+    function updateCourses() {
+        const schoolLevelSelect = document.getElementById('department');
+        const courseSelect = document.getElementById('course');
+        const selectedLevel = schoolLevelSelect.value;
+
+        courseSelect.innerHTML = '<option value="" disabled selected>Select Strand/Course</option>';
+
+        if (selectedLevel && courseOptions[selectedLevel]) {
+            const groups = courseOptions[selectedLevel];
+            for (const groupName in groups) {
+                const optgroup = document.createElement('optgroup');
+                optgroup.label = groupName;
+                groups[groupName].forEach(optionText => {
+                    const option = document.createElement('option');
+                    option.value = optionText;
+                    option.textContent = optionText;
+                    optgroup.appendChild(option);
+                });
+                courseSelect.appendChild(optgroup);
+            }
+        }
+    }
+
+    function togglePassword(element) {
+        var passwordInput = document.getElementById('password');
+        if (passwordInput.type === "password") {
+            passwordInput.type = "text";
+            element.innerText = "🫣";
+            element.title = "Hide Password";
+        } else {
+            passwordInput.type = "password";
+            element.innerText = "👀";
+            element.title = "Show Password";
+        }
+    }
+</script>
+{% endblock %}

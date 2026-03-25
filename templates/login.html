@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container login-container">
+    <div class="card">
+        <div class="card-header" style="text-align: center;">
+            WEST PRIME HORIZON INSTITUTE INC.<br>
+            <small style="font-weight: 400;">Web-Based E-Voting System</small>
+        </div>
+        <form action="{{ url_for('login') }}" method="POST">
+            <div class="form-group">
+                <label for="user_id" class="form-label">User ID</label>
+                <input type="text" id="user_id" name="user_id" class="form-control" required autofocus>
+            </div>
+            <div class="form-group">
+                <label for="password" class="form-label">Password</label>
+                <div style="position: relative;">
+                    <input type="password" id="password" name="password" class="form-control" required style="padding-right: 45px;" placeholder="*******">
+                    <span onclick="togglePassword(this)" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 1.2rem;" title="Show Password">👀</span>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+        </form>
+        <p style="margin-top: 1rem; text-align: center;">
+            Don't have an account? <a href="{{ url_for('register') }}">Register here</a>
+        </p>
+    </div>
+</div>
+<script>
+    function togglePassword(element) {
+        var passwordInput = document.getElementById('password');
+        if (passwordInput.type === "password") {
+            passwordInput.type = "text";
+            element.innerText = "🫣";
+            element.title = "Hide Password";
+        } else {
+            passwordInput.type = "password";
+            element.innerText = "👀";
+            element.title = "Show Password";
+        }
+    }
+</script>
+{% endblock %}

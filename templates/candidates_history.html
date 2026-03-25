@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span>Candidates History</span>
+            <span style="font-size: 0.9rem; color: var(--muted);">Super Admin View</span>
+        </div>
+    </div>
+
+    <div style="padding: 1.5rem;">
+        <!-- Filter Form -->
+        <form action="{{ url_for('candidates_history') }}" method="GET" style="margin-bottom: 2rem; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <label for="year" class="form-label" style="margin: 0;">Filter by Year:</label>
+            <select name="year" id="year" class="form-control" style="width: auto; display: inline-block;" onchange="this.form.submit()">
+                <option value="">All Years</option>
+                {% for year in years %}
+                <option value="{{ year }}" {% if selected_year == year|string %}selected{% endif %}>{{ year }}</option>
+                {% endfor %}
+            </select>
+            {% if selected_year %}
+            <a href="{{ url_for('candidates_history') }}" class="btn" style="background-color: var(--muted); color: white; padding: 5px 10px; font-size: 0.9rem; text-decoration: none;">Clear Filter</a>
+            {% endif %}
+            
+            <a href="{{ url_for('print_candidates_history', year=selected_year) }}" target="_blank" class="btn" style="background-color: var(--accent); color: white; margin-left: auto;">📄 Generate Report (Print/PDF)</a>
+        </form>
+
+        {% for year, candidates in candidates_by_year.items() %}
+        <div style="margin-bottom: 2rem;">
+            <h3 style="color: var(--accent-2); border-bottom: 2px solid var(--border); padding-bottom: 0.5rem;">
+                Election Year: {{ year }}
+            </h3>
+            <div class="table-responsive">
+                <table class="table" style="width: 100%; text-align: left; border-collapse: collapse;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--border);">
+                            <th style="padding: 10px;">Photo</th>
+                            <th style="padding: 10px;">Name</th>
+                            <th style="padding: 10px;">Position</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for candidate in candidates %}
+                        {% if loop.changed(candidate['party_name']) %}
+                        <tr style="background-color: var(--surface); border-bottom: 1px solid var(--border);">
+                            <td colspan="3" style="padding: 10px; font-weight: bold; color: var(--accent);">Party: {{ candidate['party_name'] }}</td>
+                        </tr>
+                        {% endif %}
+                        <tr style="border-bottom: 1px solid var(--border);">
+                            <td style="padding: 10px;">
+                                {% if candidate['photo_filename'] %}
+                                <img src="{{ url_for('static', filename='uploads/' + candidate['photo_filename']) }}" alt="{{ candidate['name'] }}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 50%;">
+                                {% else %}
+                                <div style="width: 40px; height: 40px; background-color: #ccc; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 0.8rem;">No</div>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 10px;">{{ candidate['name'] }}</td>
+                            <td style="padding: 10px;">{{ candidate['position'] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endfor %}
+
+        {% if not candidates_by_year %}
+        <p style="text-align: center; color: var(--muted); margin: 2rem 0;">No candidates found.</p>
+        {% endif %}
+
+        <!-- Pagination Controls -->
+        {% if total_pages > 1 %}
+        <div style="margin-top: 20px; display: flex; justify-content: center; align-items: center; gap: 10px;">
+            {% if current_page > 1 %}
+                <a href="{{ url_for('candidates_history', page=current_page-1, year=selected_year) }}" class="btn" style="background: var(--surface); border: 1px solid var(--border);">&laquo; Previous</a>
+            {% endif %}
+            
+            <span>Page <strong>{{ current_page }}</strong> of {{ total_pages }}</span>
+            
+            {% if current_page < total_pages %}
+                <a href="{{ url_for('candidates_history', page=current_page+1, year=selected_year) }}" class="btn" style="background: var(--surface); border: 1px solid var(--border);">Next &raquo;</a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div style="margin-top: 2rem;">
+            <a href="{{ url_for('admin_dashboard') }}" class="btn" style="background-color: var(--surface); border: 1px solid var(--border); color: var(--accent-2);">Back to Dashboard</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

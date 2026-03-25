@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <div class="card-header" style="text-align: center;">
+        <h1 style="margin: 0; color: var(--accent);">🏆 Election Hall of Fame</h1>
+        <p style="color: var(--muted);">History of Past Winners</p>
+    </div>
+
+    <!-- Search Form -->
+    <div style="margin: 1.5rem 0; display: flex; justify-content: center;">
+        <form method="GET" action="{{ url_for('hall_of_fame') }}" style="display: flex; gap: 10px; width: 100%; max-width: 500px;">
+            <input type="text" name="search" class="form-control" placeholder="Search by Candidate Name or Year..." value="{{ search }}">
+            <button type="submit" class="btn btn-primary">Search</button>
+            {% if search %}
+                <a href="{{ url_for('hall_of_fame') }}" class="btn" style="background-color: var(--muted); color: white;">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+
+    {% if not history %}
+        <div style="text-align: center; padding: 3rem;">
+            <p>{% if search %}No winners found matching your search.{% else %}No archived election results found.{% endif %}</p>
+            <a href="{{ url_for('results') }}" class="btn btn-primary">View Current Results</a>
+        </div>
+    {% else %}
+        {% for year, winners in history.items() %}
+        <div style="margin-bottom: 3rem;">
+            <h2 style="border-bottom: 2px solid var(--accent); padding-bottom: 10px; margin-bottom: 20px; color: var(--accent-2);">
+                Year {{ year }} Winners
+            </h2>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px;">
+                {% for winner in winners %}
+                <div style="border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: white; box-shadow: var(--shadow); display: flex; flex-direction: column;">
+                    <div style="height: 200px; overflow: hidden; background-color: #eee; position: relative;">
+                        {% if winner['photo_filename'] %}
+                            <img src="{{ url_for('static', filename='uploads/' + winner['photo_filename']) }}" alt="{{ winner['candidate_name'] }}" style="width: 100%; height: 100%; object-fit: cover;">
+                        {% else %}
+                            <div style="display: flex; justify-content: center; align-items: center; height: 100%; color: #aaa; font-size: 3rem;">👤</div>
+                        {% endif %}
+                        <div style="position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.7); color: white; padding: 5px 10px; font-size: 0.9rem; text-align: center;">
+                            {{ winner['position'] }}
+                        </div>
+                    </div>
+                    <div style="padding: 15px; text-align: center; flex: 1; display: flex; flex-direction: column; justify-content: center;">
+                        <h3 style="margin: 0 0 5px; font-size: 1.2rem;">{{ winner['candidate_name'] }}</h3>
+                        <div style="color: var(--accent); font-weight: bold; font-size: 0.9rem; margin-bottom: 5px;">
+                            {{ winner['party_name'] or 'Independent' }}
+                        </div>
+                        <div style="font-size: 0.85rem; color: var(--muted); border-top: 1px solid #eee; margin-top: 10px; padding-top: 10px;">
+                            <strong>{{ winner['vote_count'] }}</strong> Votes
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <div style="margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1rem; text-align: center;">
+        <a href="{{ url_for('results') }}" class="btn btn-outline">Back to Current Results</a>
+        <a href="{{ url_for('index') }}" class="btn btn-outline">Back to Home</a>
+    </div>
+</div>
+{% endblock %}

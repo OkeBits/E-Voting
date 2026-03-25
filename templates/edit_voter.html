@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container" style="max-width: 600px;">
+    <div class="card">
+        <div class="card-header">Edit Voter</div>
+        <form action="{{ url_for('edit_voter', student_id=voter['student_id']) }}" method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="student_id" class="form-label">Student ID</label>
+                <input type="text" id="student_id" name="student_id" class="form-control" value="{{ voter['student_id'] }}" disabled>
+            </div>
+            <div class="form-group">
+                <label for="first_name" class="form-label">First Name<span class="required-asterisk">*</span></label>
+                <input type="text" id="first_name" name="first_name" class="form-control" value="{{ voter['first_name'] or '' }}" required>
+            </div>
+            <div class="form-group">
+                <label for="middle_name" class="form-label">Middle Name</label>
+                <input type="text" id="middle_name" name="middle_name" class="form-control" value="{{ voter['middle_name'] or '' }}" placeholder="Optional">
+            </div>
+            <div class="form-group">
+                <label for="last_name" class="form-label">Last Name<span class="required-asterisk">*</span></label>
+                <input type="text" id="last_name" name="last_name" class="form-control" value="{{ voter['last_name'] or '' }}" required>
+            </div>
+            <div class="form-group">
+                <label for="department" class="form-label">School Level<span class="required-asterisk">*</span></label>
+                <select id="department" name="department" class="form-control" onchange="updateCourses()">
+                    <option value="Senior High School Level" {% if voter['department'] == 'Senior High School Level' %}selected{% endif %}>Senior High School Level</option>
+                    <option value="College Level" {% if voter['department'] == 'College Level' %}selected{% endif %}>College Level</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="course" class="form-label">Strand / Course<span class="required-asterisk">*</span></label>
+                <select id="course" name="course" class="form-control" required data-saved-course="{{ voter['course'] or '' }}"></select>
+            </div>
+            <div class="form-group">
+                <label for="phone_number" class="form-label">Phone Number<span class="required-asterisk">*</span></label>
+                <input type="text" id="phone_number" name="phone_number" class="form-control" value="{{ voter['phone_number'] }}" required placeholder="e.g., +639181234567">
+            </div>
+            <div class="form-group">
+                <label for="password" class="form-label">New Password</label>
+                <div style="position: relative;">
+                    <input type="password" id="password" name="password" class="form-control" placeholder="*******" style="padding-right: 45px;">
+                    <span onclick="togglePassword(this)" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 1.2rem;" title="Show Password">👀</span>
+                </div>
+                <small class="text-muted">Leave blank to keep current password.</small>
+            </div>
+            <div class="form-group">
+                <label for="verification_photo" class="form-label">Update Verification Photo</label>
+                {% if voter['verification_photo_filename'] %}
+                    <div style="margin-bottom: 10px;"><img src="{{ url_for('static', filename='uploads/' + voter['verification_photo_filename']) }}" alt="Current Verification Photo" style="height: 100px; border-radius: 4px;"></div>
+                {% endif %}
+                <input type="file" id="verification_photo" name="verification_photo" class="form-control" accept="image/*">
+                <small class="text-muted">Leave blank to keep current photo.</small>
+            </div>
+            <div class="form-group">
+                <label for="front_id_photo" class="form-label">Update Photo of Front ID</label>
+                {% if voter['front_id_photo_filename'] %}
+                    <div style="margin-bottom: 10px;"><img src="{{ url_for('static', filename='uploads/' + voter['front_id_photo_filename']) }}" alt="Current Front ID" style="height: 100px; border-radius: 4px;"></div>
+                {% endif %}
+                <input type="file" id="front_id_photo" name="front_id_photo" class="form-control" accept="image/*">
+                <small class="text-muted">Leave blank to keep current photo.</small>
+            </div>
+            <div class="form-group">
+                <label for="back_id_photo" class="form-label">Update Photo of Back ID</label>
+                {% if voter['back_id_photo_filename'] %}
+                    <div style="margin-bottom: 10px;"><img src="{{ url_for('static', filename='uploads/' + voter['back_id_photo_filename']) }}" alt="Current Back ID" style="height: 100px; border-radius: 4px;"></div>
+                {% endif %}
+                <input type="file" id="back_id_photo" name="back_id_photo" class="form-control" accept="image/*">
+                <small class="text-muted">Leave blank to keep current photo.</small>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-top: 2rem;">
+                <a href="{{ url_for('manage_voters') }}" class="btn" style="background: #ccc;">Cancel</a>
+                <button type="submit" class="btn btn-primary">Update Voter</button>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Populate and select the correct course on page load
+        updateCourses(true); 
+    });
+
+    const courseOptions = {
+        "Senior High School Level": {
+            "ACADEMIC TRACK": [
+                "ASSH – Arts, Social Sciences, and Humanities",
+                "BE – Business and Entrepreneurship",
+                "STEM– Science, Technology, Engineering, and Mathematics"
+            ],
+            "TECHPRO TRACK": [
+                "MMAW – Manual Metal Arc Welding",
+                "CSS – Computer Systems Servicing",
+                "EIM – Electrical Installation and Maintenance",
+                "ASSET– Automotive and Small Engine Technologies"
+            ]
+        },
+        "College Level": {
+            "Courses": [
+                "BSIT – Bachelor of Science in Information Technology",
+                "ACT – Associate in Computer Technology",
+                "BAELS – Bachelor of Arts in English Language Studies",
+                "BTVTED – Major in Welding and Fabrication Technology (WAFT)",
+                "BTVTED – Major in Computer Hardware Servicing (CHS)"
+            ]
+        }
+    };
+
+    function updateCourses(isInitialLoad = false) {
+        const schoolLevelSelect = document.getElementById('department');
+        const courseSelect = document.getElementById('course');
+        const selectedLevel = schoolLevelSelect.value;
+        const savedCourse = isInitialLoad ? courseSelect.getAttribute('data-saved-course') : null;
+
+        courseSelect.innerHTML = ''; // Clear existing options
+
+        if (selectedLevel && courseOptions[selectedLevel]) {
+            const groups = courseOptions[selectedLevel];
+            for (const groupName in groups) {
+                const optgroup = document.createElement('optgroup');
+                optgroup.label = groupName;
+                groups[groupName].forEach(optionText => {
+                    const option = document.createElement('option');
+                    option.value = optionText;
+                    option.textContent = optionText;
+                    if (savedCourse === optionText) {
+                        option.selected = true;
+                    }
+                    optgroup.appendChild(option);
+                });
+                courseSelect.appendChild(optgroup);
+            }
+        } else {
+            courseSelect.innerHTML = '<option value="" disabled selected>Please select a School Level</option>';
+        }
+    }
+
+    function togglePassword(element) {
+        var passwordInput = document.getElementById('password');
+        if (passwordInput.type === "password") {
+            passwordInput.type = "text";
+            element.innerText = "🫣";
+            element.title = "Hide Password";
+        } else {
+            passwordInput.type = "password";
+            element.innerText = "👀";
+            element.title = "Show Password";
+        }
+    }
+</script>
+{% endblock %}

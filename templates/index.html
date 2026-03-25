@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        Official Ballot - SCC Election
+    </div>
+    <form action="{{ url_for('vote') }}" method="POST">
+        {% for position, candidates_list in candidates.items() %}
+        <div class="ballot-position">
+            <h4>{{ position }}</h4>
+            {% if position == 'Senator' %}
+            <p style="font-size: 0.9em; color: var(--muted);">You may vote for multiple candidates.</p>
+            {% endif %}
+            {% for candidate in candidates_list %}
+            <div class="candidate-radio">
+                <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                    {% if position == 'Senator' %}
+                        <input type="checkbox" name="Senator" value="{{ candidate['id'] }}">
+                    {% else %}
+                        <input type="radio" name="{{ position }}" value="{{ candidate['id'] }}" required>
+                    {% endif %}
+                    {% if candidate['photo_filename'] %}
+                        <img src="{{ url_for('static', filename='uploads/' + candidate['photo_filename']) }}" alt="Photo" style="width: 60px; height: 60px; object-fit: cover; border-radius: 50%; border: 2px solid var(--border);">
+                    {% endif %}
+                    <div>
+                        <strong>{{ candidate['name'] }}</strong> <span style="color: var(--muted); font-size: 0.9em;">({{ candidate['party_name'] }})</span>
+                    </div>
+                </label>
+            </div>
+            {% endfor %}
+        </div>
+        <hr style="border-color: var(--border); margin: 2rem 0;">
+        {% endfor %}
+        
+        <p>Please review your selections carefully. Once submitted, your vote cannot be changed.</p>
+        <button type="submit" class="btn btn-primary btn-lg">Cast My Vote Securely</button>
+    </form>
+</div>
+{% endblock %}
